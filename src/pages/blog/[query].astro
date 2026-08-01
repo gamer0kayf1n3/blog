@@ -1,0 +1,36 @@
+---
+import { marked } from 'marked'
+import { getPostById  , getIdFromQuery } from '../../lib/queries'
+export const prerender = false // ensures this route is SSR, not statically built
+
+const { query } = Astro.params
+console.log(query);
+const id = getIdFromQuery(query);
+
+if (!id) {
+  return new Response("failed, didnt get ID from query", {"status": 404})
+}
+const post = getPostById(id)
+console.log(post)
+if (!post) {
+  return new Response("failed, didnt get post from ID", {"status": 404})
+}
+
+const contentHtml = marked.parse(post.content)
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{post.title}</title>
+    {post.description && <meta name="description" content={post.description} />}
+  </head>
+  <body>
+    <article>
+      <h1>{post.title}</h1>
+      <p>By {post.author} · {new Date(post.created_at).toLocaleDateString()}</p>
+      {post.image && <img src={post.image} alt={post.title} />}
+      <div set:html={contentHtml} />
+    </article>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+---
+import { getLatestPosts } from "../lib/queries.ts";
+const { posts } = getLatestPosts();
+---
+<ul>
+  {posts.map(post => <li><a href={`/blog/${post.id}-${post.slug}`}>{post.title} ({post.slug})</a></li>)}
+</ul>

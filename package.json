@@ -12,6 +12,15 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.0.4"
+    "astro": "^7.0.4",
+    "bcrypt": "^6.0.0",
+    "better-sqlite3": "^12.11.1",
+    "marked": "^18.0.6",
+    "vite": "8.0.13"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true,
+    "better-sqlite3@12.11.1": true,
+    "esbuild@0.28.1": true
   }
 }
