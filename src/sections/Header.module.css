@@ -1,0 +1,81 @@
+.headerParent {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 2;
+}
+
+.headerParent::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #0000001f;
+    -webkit-mask-image: linear-gradient(to bottom, black 0%, black 75%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 0%, black 75%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    padding-bottom: 20px;
+    z-index: 1;
+    position: relative;
+}
+
+.header>* {
+    padding: 10px 24px;
+    gap: 10px;
+    position: relative;
+}
+
+.header span {
+    font-weight: 900;
+    font-family: var(--header-font);
+    position: absolute;
+    font-size: 20px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+}
+
+.header div {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+@media (max-width: 650px) {
+    .header div {
+        display: none;
+    }
+    .header span {
+        position: relative;
+    }
+}
+
+.header div ul {
+    list-style-type: none;
+    display: flex;
+    flex-direction: row;
+    gap: 60px;
+}
+
+.header div ul li {
+    display: inline-block;
+    transition: transform ease-in-out 100ms;
+}
+
+.header div ul li a {
+    text-decoration: none;
+    color: var(--text);
+    text-transform: uppercase;
+}
+
+.header div ul li:hover {
+    transform: scale(1.05);
+}

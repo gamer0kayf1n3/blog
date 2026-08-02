@@ -1,0 +1,10 @@
+---
+import styles from "./Responsive.module.css";
+
+const { clas } = Astro.props
+console.log("clas", clas)
+
+---
+<div class={styles.responsive}>
+    <div class={clas}><slot /></div>
+</div>

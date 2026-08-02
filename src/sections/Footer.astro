@@ -1,0 +1,63 @@
+---
+import styles from "./Footer.module.css";
+import Responsive from "../components/Responsive.astro";
+---
+
+<div class={styles.footerParent}>
+    <Responsive clas={styles.footerChild}>
+        <div class={styles.firstFooter}>
+            <h3>0kayf1n3</h3>
+            <p class={styles.builtWith}>
+                Built with Astro, Vite, and TypeScript
+            </p>
+            <p>© {new Date().getFullYear()} gamer0kayf1n3</p>
+        </div>
+        <nav aria-label="Site navigation">
+            <ul>
+                <li><b>Site navigation</b></li>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About Me</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+        <nav aria-label="Project links">
+            <ul>
+                <li><b>Project links</b></li>
+                <li>
+                    <a
+                        href="https://github.com/gamer0kayf1n3/f1n3.xyz"
+                        target="_blank"
+                        rel="noopener noreferrer">Source Code</a>
+                </li>
+                <li>
+                    <a
+                        href="https://mc-render.f1n3.xyz"
+                        target="_blank"
+                        rel="noopener noreferrer">mc-render</a>
+                </li>
+                <li>
+                    <a
+                        href="https://hodgkraft.duckdns.org"
+                        target="_blank"
+                        rel="noopener noreferrer">Hodgkraft</a>
+                </li>
+                <li>
+                    <a
+                        href="https://danimato.github.io/portable-pos"
+                        target="_blank"
+                        rel="noopener noreferrer">QuickTrack</a>
+                </li>
+            </ul>
+        </nav>
+        <nav aria-label="Blog, legal and CV">
+            <ul>
+                <li><b>Blog, legal and CV</b></li>
+                <li><a href="#" onClick={() => alert("WIP 🚀🤔")}>Blog</a></li>
+                <li><a href="#" onClick={() => alert("WIP 🚀🤔")}>CV</a></li>
+                <li></li>
+            </ul>
+        </nav>
+    </Responsive>
+</div>
+}
