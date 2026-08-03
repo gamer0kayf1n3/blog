@@ -1,0 +1,9 @@
+---
+const { post } = Astro.props;
+import styles from './Row.module.css';
+---
+<div class={styles.row}>
+    <a href={`/admin/blogs/${post.slug}-${post.id}/edit`}>
+        <p class={styles.rowContent}><strong>{post.title}</strong> by {post.author} on {new Date(post.created_at).toLocaleDateString()} · {post.description }</p>
+    </a>
+</div>

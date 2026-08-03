@@ -14,38 +14,106 @@ console.log(query);
 const id = getIdFromQuery(query);
 
 if (!id) {
-  return new Response("failed, didnt get ID from query", { status: 404 });
+    return new Response("failed, didnt get ID from query", { status: 404 });
 }
 const post = getPostById(id);
 console.log(post);
 if (!post) {
-  return new Response("failed, didnt get post from ID", { status: 404 });
+    return new Response("failed, didnt get post from ID", { status: 404 });
 }
 
 const contentHtml = marked.parse(post.content);
 ---
 
 <html lang="en">
-  <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta charset="utf-8" />
-    <title>{post.title}</title>
-    {post.description && <meta name="description" content={post.description} />}
-  </head>
-  <body>
-    <Header />
-    <div class={styles.blogPostPageParent}>
-      <Responsive clas={styles.blogPostPage} max_width={800}>
-        <article>
-          <h1>{post.title}</h1>
-          <p>
-            By {post.author} · {new Date(post.created_at).toLocaleDateString()}
-          </p>
-          {post.image && <img src={post.image} alt={post.title} />}
-          <div set:html={contentHtml} />
-        </article>
-      </Responsive>
-    </div>
-    <Footer />
-  </body>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta charset="utf-8" />
+        <title>{post.title}</title>
+        {
+            post.description && (
+                <meta name="description" content={post.description} />
+            )
+        }
+    </head>
+    <body>
+        <Header />
+        <div class={styles.editorParent}>
+            <article>
+                <span class={styles.editorLabel}>Preview</span>
+                <h1>{post.title}</h1>
+                <p>
+                    By {post.author} · {
+                        new Date(post.created_at).toLocaleDateString()
+                    }
+                </p>
+                {post.image && <img src={post.image} alt={post.title} />}
+                <div id="content-display" set:html={contentHtml} />
+            </article>
+            <div class={styles.editorcontainerContainer}>
+                <span class={styles.editorLabel}>Editor</span>
+                <div id="editor-container"></div>
+            </div>
+        </div>
+        <Footer />
+        <textarea style="display: none;" id="content">{post.content}</textarea>
+        <script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"
+        ></script>
+        <script>
+            const contentDisplay = document.getElementById("content-display");
+            import { EditorView, basicSetup } from "codemirror";
+            import { EditorState } from "@codemirror/state";
+            import { markdown } from "@codemirror/lang-markdown";
+            import { oneDark } from "@codemirror/theme-one-dark";
+            import { marked } from "marked";
+
+            function debounce<T extends any[]>(
+                callback: (...args: T) => void,
+                delay: number,
+            ) {
+                let timer: ReturnType<typeof setTimeout>;
+                return (...args: T) => {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => {
+                        callback(...args);
+                    }, delay);
+                };
+            }
+
+            const debouncedUpdate = debounce(
+                (content: string, contentDisplay: HTMLElement | null) => {
+                    const html = marked.parse(content);
+                    if (contentDisplay) {
+                        contentDisplay.innerHTML = html;
+                    }
+                },
+                100,
+            );
+
+            const editorContainer = document.getElementById("editor-container");
+            const initialContent =
+                document.getElementById("content")?.textContent || "";
+
+            const state = EditorState.create({
+                doc: initialContent,
+                extensions: [
+                    basicSetup,
+                    markdown(),
+                    oneDark,
+                    EditorView.lineWrapping,
+                    EditorView.updateListener.of((update) => {
+                        if (update.docChanged) {
+                            const content = update.state.doc.toString();
+                            debouncedUpdate(content, contentDisplay);
+                        }
+                    }),
+                ],
+            });
+
+            const view = new EditorView({
+                state,
+                parent: editorContainer ?? undefined,
+            });
+        </script>
+    </body>
 </html>
