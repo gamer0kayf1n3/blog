@@ -1,0 +1,51 @@
+---
+import { marked } from "marked";
+import { getPostById, getIdFromQuery } from "../../../../lib/queries";
+export const prerender = false; // ensures this route is SSR, not statically built
+import "../../../../index.css";
+import styles from "./edit.module.css";
+
+import Responsive from "../../../../components/Responsive.astro";
+import Header from "../../../../sections/Header.astro";
+import Footer from "../../../../sections/Footer.astro";
+
+const { query } = Astro.params;
+console.log(query);
+const id = getIdFromQuery(query);
+
+if (!id) {
+  return new Response("failed, didnt get ID from query", { status: 404 });
+}
+const post = getPostById(id);
+console.log(post);
+if (!post) {
+  return new Response("failed, didnt get post from ID", { status: 404 });
+}
+
+const contentHtml = marked.parse(post.content);
+---
+
+<html lang="en">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <title>{post.title}</title>
+    {post.description && <meta name="description" content={post.description} />}
+  </head>
+  <body>
+    <Header />
+    <div class={styles.blogPostPageParent}>
+      <Responsive clas={styles.blogPostPage} max_width={800}>
+        <article>
+          <h1>{post.title}</h1>
+          <p>
+            By {post.author} · {new Date(post.created_at).toLocaleDateString()}
+          </p>
+          {post.image && <img src={post.image} alt={post.title} />}
+          <div set:html={contentHtml} />
+        </article>
+      </Responsive>
+    </div>
+    <Footer />
+  </body>
+</html>
