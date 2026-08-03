@@ -3,7 +3,7 @@ import { marked } from "marked";
 import { getPostById, getIdFromQuery } from "../../lib/queries";
 export const prerender = false; // ensures this route is SSR, not statically built
 import "../../index.css";
-import styles from "./[query].module.css"
+import styles from "./[query].module.css";
 
 import Responsive from "../../components/Responsive.astro";
 import Header from "../../sections/Header.astro";
@@ -33,16 +33,18 @@ const contentHtml = marked.parse(post.content);
   </head>
   <body>
     <Header />
-    <Responsive clas={styles.blogPostPage}>
-      <article>
-        <h1>{post.title}</h1>
-        <p>
-          By {post.author} · {new Date(post.created_at).toLocaleDateString()}
-        </p>
-        {post.image && <img src={post.image} alt={post.title} />}
-        <div set:html={contentHtml} />
-      </article>
-    </Responsive>
+    <div class={styles.blogPostPageParent}>
+      <Responsive clas={styles.blogPostPage} max_width={800}>
+        <article>
+          <h1>{post.title}</h1>
+          <p>
+            By {post.author} · {new Date(post.created_at).toLocaleDateString()}
+          </p>
+          {post.image && <img src={post.image} alt={post.title} />}
+          <div set:html={contentHtml} />
+        </article>
+      </Responsive>
+    </div>
     <Footer />
   </body>
 </html>

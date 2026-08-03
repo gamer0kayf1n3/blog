@@ -4,3 +4,9 @@
   flex-direction: column;
   align-items: center;
 }
+
+.blogPostPageParent {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
