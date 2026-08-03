@@ -4,7 +4,7 @@ import styles from './PostCard.module.css';
 ---
 <div class={styles.postCard}>
     <a href={`/blog/${post.id}-${post.slug}`}>
-        <span>{post.author} on {post.createdAt}</span>
+        <span>{post.author} on {post.created_at}</span>
         <h2>{post.title}</h2>
         <p>{post.description}</p>
     </a>
