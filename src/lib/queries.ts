@@ -1,12 +1,12 @@
 import db, { type Posts } from './db' // adjust path as needed
 
-let slugMatcher = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})(-[A-Za-z0-9]*(-[A-Za-z0-9]+)*)?$/
+let slugMatcher = /^(?:([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)-)?([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/
 
 export function getIdFromQuery(query: string | undefined): string | undefined {
   if (!query) return undefined
   const match = slugMatcher.exec(query) as RegExpExecArray | null;
   if (match) {
-    return match[1];
+    return match[2];
   }
 }
 
