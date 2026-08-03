@@ -9,5 +9,9 @@ export const onRequest = defineMiddleware((context, next) => {
         return context.redirect('/login');
     }
 
+    if (context.url.pathname.startsWith('/login') && isAuthed) {
+        return context.redirect('/admin/dashboard');
+    }
+
     return next();
 });
