@@ -20,15 +20,15 @@ export function getPostById(id: string | undefined): Posts | undefined {
   return stmt.get(id) as Posts | undefined
 }
 
-export function getLatestPosts(limit: number = 10) {
+export function getLatestPosts(limit: number = 10, offset: number = 0): { posts: Pick<Posts, 'id' | 'slug' | 'title' | 'author' | 'description' | 'image' | 'created_at'>[] } {
   const rows = db.prepare(`
     SELECT id, slug, title, author, description, image, created_at FROM posts
     WHERE deleted_at IS NULL
     ORDER BY created_at DESC
-    LIMIT ?
-  `).all(limit);
+    LIMIT ? OFFSET ?
+  `).all(limit, offset);
 
   return {
-    posts: rows,
+    posts: rows as Pick<Posts, 'id' | 'slug' | 'title' | 'author' | 'description' | 'image' | 'created_at'>[],
   };
 }

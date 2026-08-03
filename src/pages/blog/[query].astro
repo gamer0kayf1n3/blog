@@ -1,22 +1,28 @@
 ---
-import { marked } from 'marked'
-import { getPostById  , getIdFromQuery } from '../../lib/queries'
-export const prerender = false // ensures this route is SSR, not statically built
+import { marked } from "marked";
+import { getPostById, getIdFromQuery } from "../../lib/queries";
+export const prerender = false; // ensures this route is SSR, not statically built
+import "../../index.css";
+import styles from "./[query].module.css"
 
-const { query } = Astro.params
+import Responsive from "../../components/Responsive.astro";
+import Header from "../../sections/Header.astro";
+import Footer from "../../sections/Footer.astro";
+
+const { query } = Astro.params;
 console.log(query);
 const id = getIdFromQuery(query);
 
 if (!id) {
-  return new Response("failed, didnt get ID from query", {"status": 404})
+  return new Response("failed, didnt get ID from query", { status: 404 });
 }
-const post = getPostById(id)
-console.log(post)
+const post = getPostById(id);
+console.log(post);
 if (!post) {
-  return new Response("failed, didnt get post from ID", {"status": 404})
+  return new Response("failed, didnt get post from ID", { status: 404 });
 }
 
-const contentHtml = marked.parse(post.content)
+const contentHtml = marked.parse(post.content);
 ---
 
 <html lang="en">
@@ -26,11 +32,17 @@ const contentHtml = marked.parse(post.content)
     {post.description && <meta name="description" content={post.description} />}
   </head>
   <body>
-    <article>
-      <h1>{post.title}</h1>
-      <p>By {post.author} · {new Date(post.created_at).toLocaleDateString()}</p>
-      {post.image && <img src={post.image} alt={post.title} />}
-      <div set:html={contentHtml} />
-    </article>
+    <Header />
+    <Responsive clas={styles.blogPostPage}>
+      <article>
+        <h1>{post.title}</h1>
+        <p>
+          By {post.author} · {new Date(post.created_at).toLocaleDateString()}
+        </p>
+        {post.image && <img src={post.image} alt={post.title} />}
+        <div set:html={contentHtml} />
+      </article>
+    </Responsive>
+    <Footer />
   </body>
 </html>

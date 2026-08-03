@@ -65,3 +65,19 @@ img.twemoji {
   aspect-ratio: 1;
 
 }
+
+
+.postCardContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.indexPageContainer {
+  margin: 120px 0 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 0;
+}

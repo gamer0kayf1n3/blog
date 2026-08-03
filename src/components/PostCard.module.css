@@ -1,0 +1,10 @@
+.postCard a {
+    text-decoration: none;
+    color: var(--text);
+}
+
+.postCard {
+    border-bottom: 1px solid var(--text);
+    display: inline-block;
+    box-sizing: border-box;
+}

@@ -1,7 +1,46 @@
 ---
 import { getLatestPosts } from "../lib/queries.ts";
-const { posts } = getLatestPosts();
+
+import Header from "../sections/Header.astro";
+import Footer from "../sections/Footer.astro";
+
+import PostCard from "../components/PostCard.astro";
+import Responsive from "../components/Responsive.astro";
+
+const { posts } = getLatestPosts(3);
+import "../index.css";
 ---
-<ul>
-  {posts.map(post => <li><a href={`/blog/${post.id}-${post.slug}`}>{post.title} ({post.slug})</a></li>)}
-</ul>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const postCardContainer = document.querySelector(".postCardContainer");
+    const loadMoreButton = document.getElementById("loadMoreButton");
+
+    loadMoreButton?.addEventListener("click", async () => {
+      const offset = document.querySelectorAll(
+        ".postCardContainer > astro-island, .postCardContainer > *",
+      ).length;
+      const response = await fetch("/api/more-posts?offset=" + offset);
+      const html = await response.text();
+
+      const hasMore = response.headers.get("X-Has-More") === "true";
+
+      postCardContainer?.append(
+        ...new DOMParser().parseFromString(html, "text/html").body.children,
+      );
+      if (!hasMore) {
+        loadMoreButton?.remove();
+      }
+    });
+  });
+</script>
+<Header />
+<div class="indexPageContainer">
+  <Responsive clas="indexPageChild">
+    <div class="postCardContainer">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+    <button id="loadMoreButton" type="button">Load More</button>
+  </Responsive>
+</div>
+<Footer />
