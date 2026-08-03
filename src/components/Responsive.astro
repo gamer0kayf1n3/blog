@@ -1,10 +1,13 @@
 ---
 import styles from "./Responsive.module.css";
 
-const { clas } = Astro.props
-console.log("clas", clas)
+const { clas, max_width = 1000 } = Astro.props
 
 ---
-<div class={styles.responsive}>
+<div class={styles.responsive} style={
+    {
+        maxWidth: `${max_width}px`
+    }
+}>
     <div class={clas}><slot /></div>
 </div>
