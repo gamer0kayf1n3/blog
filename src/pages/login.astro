@@ -1,0 +1,53 @@
+---
+import auth from "../lib/auth"
+var reasonStated;
+if (Astro.request.method === 'POST') {
+    try {
+        const data = await Astro.request.formData();
+        const username = data.get("username")?.toString()
+        const password = data.get("password")?.toString()
+
+        const {result, reason} = await auth(Astro.cookies, username, password) as {result: boolean, reason: string | null}
+        reasonStated = reason
+        if (result) {
+            return Astro.redirect("/admin/dashboard")
+        }
+
+    } catch (e) {console.error (e)}
+}
+
+
+import "./login.module.css";
+import styles from "./login.module.css";
+import "../index.css";
+
+import Header from "../sections/Header.astro";
+import Footer from "../sections/Footer.astro";
+import Responsive from "../components/Responsive.astro";
+import { renderJSX } from "astro/runtime/server/jsx.js";
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>The f1n3 Print - Login</title>
+    </head>
+    <body>
+        <Header />
+        <div class={styles.formParent}>
+            <Responsive clas={styles.formChild}>
+                <form class={styles.formEl} action="/login" method="POST">
+                    <label for="username">Username</label>
+                    <input type="text" name="username" required />
+                    <label for="password">Password</label>
+                    <input type="password" name="password" required />
+                    <input type="submit" />
+                    {reasonStated && <span>{reasonStated}</span>}
+                </form>
+            </Responsive>
+        </div>
+        <Footer />
+    </body>
+</html>

@@ -1,9 +1,11 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-
+import node from '@astrojs/node';
 // https://astro.build/config
 export default defineConfig({
-  output: 'server', // or 'hybrid' if some pages are still static
+  // or 'hybrid' if some pages are still static
+  output: 'server',
+
   vite: {
     server: {
       watch: {
@@ -11,4 +13,8 @@ export default defineConfig({
       },
     },
   },
+
+  adapter: node({
+    mode: 'standalone',
+  }),
 });
