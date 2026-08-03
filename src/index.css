@@ -1,0 +1,67 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fira-code";
+@import "@fontsource-variable/noto-sans";
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --text: #040316;
+    --background: #ebf8ff;
+    --primary: #b0b526;
+    --secondary: #caff0a;
+    --accent: #1b2ce4;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #eae9fc;
+    --background: #000d14;
+    --primary: #d4d94a;
+    --secondary: #c0f500;
+    --accent: #1b2ce4;
+  }
+}
+
+:root {
+  --header-font: "Inter Variable", Arial, sans-serif;
+  --body-font: "Noto Sans Variable", "Segoe UI", sans-serif;
+  --code: "Fira Code Variable", 'Courier New', Courier, monospace;
+  --text-override-light: #eae9fc;
+  --text-override-dark: #040316;
+  --background-override-light: #eae9fc;
+  --background-override-dark: #040316;
+
+  --header-font-size: 40px;
+}
+
+* {
+  font-family: var(--body-font);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--header-font);
+}
+
+body {
+  color: var(--text);
+  background-color: var(--background);
+  margin: 0;
+}
+
+img.twemoji {
+  height: 1em;
+  width: 1em;
+  margin: 0 0.05em 0 0.1em;
+  vertical-align: -0.1em;
+  aspect-ratio: 1;
+
+}
