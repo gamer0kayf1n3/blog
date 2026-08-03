@@ -1,0 +1,32 @@
+---
+import Header from '../../sections/Header.astro';
+import Responsive from '../../components/Responsive.astro';
+import Footer from '../../sections/Footer.astro';
+import styles from './logout.module.css';
+import '../../index.css';
+
+if (Astro.request.method === 'POST') {
+    Astro.cookies.delete('auth', { path: '/' });
+    return Astro.redirect('/login');
+}
+---
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>The f1n3 Print - Logout?</title>
+    </head>
+    <body>
+        <Header />
+        <div class={styles.formParent}>
+            <Responsive clas={styles.formChild}>
+                <form class={styles.formEl} action="/admin/logout" method="POST">
+                    <p>Are you sure you want to logout?</p>
+                    <input type="submit" value="Logout" />
+                </form>
+            </Responsive>
+        </div>
+        <Footer />
+    </body>
+</html>

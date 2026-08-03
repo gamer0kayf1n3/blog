@@ -1,21 +1,72 @@
 ---
-import auth from "../lib/auth"
+import auth from "../lib/auth";
+import { isRateLimited, recordAttempt, recordSuccess } from "../lib/rateLimit";
 var reasonStated;
-if (Astro.request.method === 'POST') {
+
+if (Astro.request.method === "POST") {
     try {
-        const data = await Astro.request.formData();
-        const username = data.get("username")?.toString()
-        const password = data.get("password")?.toString()
+        const clientIp = Astro.request.headers.get('cf-connecting-ip')
+            ?? Astro.request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+            ?? Astro.clientAddress
+            ?? 'unknown';
+        if (isRateLimited(clientIp)) {
+            reasonStated = "Too many login attempts. Please try again later.";
+        } else {
+            recordAttempt(clientIp);
 
-        const {result, reason} = await auth(Astro.cookies, username, password) as {result: boolean, reason: string | null}
-        reasonStated = reason
-        if (result) {
-            return Astro.redirect("/admin/dashboard")
+            const SECRET_KEY = import.meta.env.CLOUDFLARE_SECRET_KEY;
+            if (!SECRET_KEY) {
+                throw new Error("CLOUDFLARE_SECRET_KEY env var is not set");
+            }
+            const data = await Astro.request.formData();
+            const username = data.get("username")?.toString();
+            const password = data.get("password")?.toString();
+            const turnstileResponse = data
+                .get("cf-turnstile-response")
+                ?.toString();
+
+            if (!turnstileResponse) {
+                reasonStated = "Turnstile response missing";
+            } else {
+                const turnstileVerificationResponse = await fetch(
+                    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded",
+                        },
+                        body: new URLSearchParams({
+                            secret: SECRET_KEY!,
+                            response: turnstileResponse,
+                        }),
+                    },
+                );
+
+                const turnstileVerificationData =
+                    await turnstileVerificationResponse.json();
+                console.log(turnstileVerificationData);
+                if (!turnstileVerificationData.success) {
+                    reasonStated = "Turnstile verification failed";
+                } else {
+                    const { result, reason } = (await auth(
+                        Astro.cookies,
+                        username,
+                        password,
+                    )) as { result: boolean; reason: string | null };
+
+                    if (result) {
+                        recordSuccess(clientIp);
+                        return Astro.redirect("/admin/dashboard");
+                    }
+                    reasonStated = reason;
+                }
+            }
         }
-
-    } catch (e) {console.error (e)}
+    } catch (e) {
+        console.error(e);
+        reasonStated = "Something went wrong. Please try again.";
+    }
 }
-
 
 import "./login.module.css";
 import styles from "./login.module.css";
@@ -33,6 +84,7 @@ import { renderJSX } from "astro/runtime/server/jsx.js";
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>The f1n3 Print - Login</title>
+        <link rel="preconnect" href="https://challenges.cloudflare.com" />
     </head>
     <body>
         <Header />
@@ -43,11 +95,20 @@ import { renderJSX } from "astro/runtime/server/jsx.js";
                     <input type="text" name="username" required />
                     <label for="password">Password</label>
                     <input type="password" name="password" required />
+                    <div
+                        class="cf-turnstile"
+                        data-sitekey="0x4AAAAAAEFFg6kc4qqkZnFy"
+                    >
+                    </div>
                     <input type="submit" />
                     {reasonStated && <span>{reasonStated}</span>}
                 </form>
             </Responsive>
         </div>
         <Footer />
+        <script
+            src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+            async
+            defer></script>
     </body>
 </html>
