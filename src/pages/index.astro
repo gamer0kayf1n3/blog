@@ -53,9 +53,9 @@ import "../index.css";
           below.
         </p>
         <div class="postCardContainer">
-          {posts.map((post) => <PostCard post={post} />)}
+          {posts.length ? posts.map((post) => <PostCard post={post} />) : <p>Looks like pages don't exist yet. Come back for reads soon!</p>}
         </div>
-        <button id="loadMoreButton" type="button">Load More</button>
+        { !!posts.length && <button id="loadMoreButton" type="button">Load More</button>}
       </Responsive>
     </div>
     <Footer />
