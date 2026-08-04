@@ -1,6 +1,6 @@
 // insert-test.ts
 import { randomUUID } from 'crypto'
-import db from './src/lib/db.ts'
+import db from '../src/lib/db.ts'
 
 const id = randomUUID()
 const now = new Date().toISOString()

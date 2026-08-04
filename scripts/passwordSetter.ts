@@ -1,5 +1,5 @@
 // insert-test.ts
-import db from './src/lib/db.ts'
+import db from '../src/lib/db.ts'
 import bcrypt from "bcrypt"
 import promptSync from "prompt-sync";
 import assert from 'node:assert/strict';
