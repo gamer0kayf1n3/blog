@@ -87,11 +87,12 @@ CREATE TABLE IF NOT EXISTS reading_sessions (
   reader_id TEXT,
   article_id TEXT,
   engaged_seconds INTEGER NOT NULL,
+  scroll_state INTEGER NOT NULL,
   viewed_at TEXT NOT NULL DEFAULT (datetime('now')),
-  PRIMARY KEY (reader_id, article_id)
+  PRIMARY KEY (article_id, reader_id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_reading_sessions_article_threshold
-  ON reading_sessions (article_id, engaged_seconds);
+  ON reading_sessions (article_id, engaged_seconds, scroll_state);
 
 CREATE INDEX IF NOT EXISTS idx_reading_sessions_viewed_at ON reading_sessions (viewed_at);

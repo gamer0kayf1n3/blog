@@ -36,7 +36,7 @@ const contentHtml = marked.parse(post.content);
     <Header />
     <div class={styles.blogPostPageParent}>
       <Responsive clas={styles.blogPostPage} max_width={800}>
-        <article>
+        <article id={id}>
           <h1>{post.title}</h1>
           <p>
             By {post.author} · {new Date(post.created_at).toLocaleDateString()}

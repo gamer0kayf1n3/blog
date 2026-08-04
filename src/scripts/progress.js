@@ -1,4 +1,4 @@
-var READING_PROGRESS_DEBUG = true;
+var READING_PROGRESS_DEBUG = false;
 var deblogs = false;
 if (READING_PROGRESS_DEBUG) {
     var div = document.createElement("div")
@@ -9,10 +9,10 @@ if (READING_PROGRESS_DEBUG) {
         <p id="document-event-timeout"></p>
         <p id="document-ghost-buffer"></p>
         <p id="document-stopwatch"></p>
+        <p id="document-stopwatch-sent"></p>
         <p id="document-preblurstreak"></p>
         <p id="document-idle-for-blur"></p>
         <p id="document-idle-ghost-buffer"></p>
-        <p id="document-time-since-refocus"></p>
         <p id="document-cangetcredit"></p>
         <p id="document-inwindowforcredit"></p>`
     document.body.appendChild(div)
@@ -67,20 +67,20 @@ const MAX_IDLE_BUFFER = 60000;
 const POLLING_RATE = 100;
 const MULTIPLIER = 1;
 const RATE = POLLING_RATE * MULTIPLIER;
+
 var STOPWATCH = 0;
 var GHOST_BUFFER = 0;
 var IDLE_GHOST_BUFFER = 0;
 var PREBLURSTREAK = 0;
 var IDLE_FOR_BLUR = 0;
-var TIME_SINCE_REFOCUS = 0;
 
 var idle = false;
 var unFocusedIdle = false;
 var delta = 0;
 var canGetGhostCredit = false;
 var inWindowForGhostCredit = false;
-
-setInterval(() => {
+var timeSinceRequest = 0;
+setInterval(async () => {
     //lastEvent = new Date();   
     now = new Date();
 
@@ -100,9 +100,11 @@ setInterval(() => {
         IDLE_FOR_BLUR = 0
         if (!idle) {
             STOPWATCH += IDLE_GHOST_BUFFER
+            timeSinceRequest += IDLE_GHOST_BUFFER
             PREBLURSTREAK += IDLE_GHOST_BUFFER
             IDLE_GHOST_BUFFER = 0
             STOPWATCH += RATE
+            timeSinceRequest += RATE
             PREBLURSTREAK += RATE
 
         } else {
@@ -110,31 +112,19 @@ setInterval(() => {
         }
 
         if (GHOST_BUFFER > 0) {
-            if (deblogs) console.log("ghost buffer above zero")
-            TIME_SINCE_REFOCUS += RATE
-            if (deblogs) console.log(RATE)
-
             if (!idle) {
                 STOPWATCH += GHOST_BUFFER
-                GHOST_BUFFER = 0
-                TIME_SINCE_REFOCUS = 0
-                if (deblogs) console.log("zeroed from if active window")
-
-                if (deblogs) console.log(TIME_SINCE_REFOCUS)
-            } else if (TIME_SINCE_REFOCUS > RESUME_WINDOW) {
-                GHOST_BUFFER = 0
-                TIME_SINCE_REFOCUS = 0
-                if (deblogs) console.log("zeroed from over resume window")
-                if (deblogs) console.log(TIME_SINCE_REFOCUS)
-
+                timeSinceRequest += GHOST_BUFFER
             }
+            GHOST_BUFFER = 0
         }
     } else {
         IDLE_FOR_BLUR += RATE
         if (!unFocusedIdle) {
-            STOPWATCH += RATE
-            PREBLURSTREAK += RATE
-            GHOST_BUFFER = 0    
+            STOPWATCH += RATE + GHOST_BUFFER
+            timeSinceRequest += RATE + GHOST_BUFFER
+            PREBLURSTREAK += RATE + GHOST_BUFFER
+            GHOST_BUFFER = 0
             IDLE_FOR_BLUR = 0
         }
         else if (canGetGhostCredit && inWindowForGhostCredit) {
@@ -146,13 +136,57 @@ setInterval(() => {
             PREBLURSTREAK = 0
         }
     }
-    if (deblogs) console.log(TIME_SINCE_REFOCUS)
+
+    if (timeSinceRequest > 10000) {
+        try {
+            await makeViewRequest(getArticleId(), timeSinceRequest, getScrollPercent());
+            timeSinceRequest = 0
+        } catch (e) {
+            console.error("Request failed.")
+        }
+
+    }
+
     if (READING_PROGRESS_DEBUG) document.getElementById("document-ghost-buffer").innerText = `GHOST_BUFFER: ${GHOST_BUFFER / 1000}s`
     if (READING_PROGRESS_DEBUG) document.getElementById("document-preblurstreak").innerText = `PREBLURSTREAK: ${PREBLURSTREAK / 1000}s`
     if (READING_PROGRESS_DEBUG) document.getElementById("document-idle-for-blur").innerText = `IDLE-FOR-BLUR: ${IDLE_FOR_BLUR / 1000}s`
     if (READING_PROGRESS_DEBUG) document.getElementById("document-idle-ghost-buffer").innerText = `IDLE-GHOST-BUFFER: ${IDLE_GHOST_BUFFER / 1000}s`
-    if (READING_PROGRESS_DEBUG) document.getElementById("document-time-since-refocus").innerText = `TIME-SINCE-REFOCUS: ${TIME_SINCE_REFOCUS / 1000}s`
     if (READING_PROGRESS_DEBUG) document.getElementById("document-cangetcredit").innerText = `canGetGhostCredit: ${canGetGhostCredit}`
     if (READING_PROGRESS_DEBUG) document.getElementById("document-inwindowforcredit").innerText = `inWindowForGhostCredit: ${inWindowForGhostCredit}`
     if (READING_PROGRESS_DEBUG) document.getElementById("document-stopwatch").innerText = `STOPWATCH: ${STOPWATCH / 1000}s`
+    if (READING_PROGRESS_DEBUG) document.getElementById("document-stopwatch-sent").innerText = `timeSinceRequest: ${timeSinceRequest / 1000}s`
 }, POLLING_RATE)
+
+function getScrollPercent() {
+    const scrollTop = window.scrollY;
+    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+
+    if (scrollableHeight <= 0) {
+        return 100;
+    }
+
+    return Math.min(100, Math.round((scrollTop / scrollableHeight) * 100));
+}
+
+async function makeViewRequest(article_id, engaged_seconds, scroll_state) {
+    const response = await fetch("/api/view", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'credentials': 'include'
+        },
+        body: JSON.stringify({ "article_id": article_id, "engaged_seconds": engaged_seconds, "scroll_state": scroll_state })
+    });
+
+    if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+
+    const result = await response.text();
+    console.log('Success:', result);
+
+}
+
+function getArticleId() {
+    return document.querySelector("article").id
+}
