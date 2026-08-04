@@ -29,7 +29,7 @@ export default async function auth(
         secure: true,
         sameSite: 'strict',
         path: '/',
-        maxAge: 60 * 60 * 24 * 7, // 1 week
+        maxAge: 60 * 60 * 24 * 7 
     });
 
     return { result: true, reason: null };

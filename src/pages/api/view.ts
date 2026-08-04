@@ -70,11 +70,11 @@ export const POST: APIRoute = async ({ request, cookies }) => {
             var { generatedId, token } = issueUserId();
             userId = generatedId
             cookies.set('user_session', token, {
-                path: '/',                 // Available across the entire site
-                httpOnly: true,            // Prevents client-side JS access (protects against XSS)
-                secure: true,              // Only sent over HTTPS connections
-                sameSite: 'lax',           // Provides standard CSRF protection
-                maxAge: 60 * 60 * 24 * 7,  // Session lifespan (e.g., 1 week in seconds)
+                path: '/',
+                httpOnly: true,
+                secure: true,
+                sameSite: 'lax',
+                maxAge: 60 * 60 * 24 * 7
             });
         }
         console.log(data)

@@ -1,4 +1,3 @@
-// insert-test.ts
 import { randomUUID } from 'crypto'
 import db from '../src/lib/db.ts'
 
