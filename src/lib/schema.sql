@@ -72,3 +72,26 @@ CREATE TABLE IF NOT EXISTS post_tags (
 );
 
 CREATE INDEX IF NOT EXISTS idx_post_tags_tag_id ON post_tags(tag_id);
+
+CREATE TABLE IF NOT EXISTS post_views (
+  id TEXT PRIMARY KEY,
+  post_id TEXT NOT NULL,
+  viewed_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_post_views_post_id ON post_views(post_id);
+CREATE INDEX IF NOT EXISTS idx_post_views_viewed_at ON post_views(viewed_at);
+
+CREATE TABLE IF NOT EXISTS reading_sessions (
+  reader_id TEXT,
+  article_id TEXT,
+  engaged_seconds INTEGER NOT NULL,
+  viewed_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (reader_id, article_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_reading_sessions_article_threshold
+  ON reading_sessions (article_id, engaged_seconds);
+
+CREATE INDEX IF NOT EXISTS idx_reading_sessions_viewed_at ON reading_sessions (viewed_at);
