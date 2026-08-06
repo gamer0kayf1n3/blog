@@ -53,7 +53,7 @@ async function getAccumulated(key: string, userId: string, articleId: string) {
         return accumulatedTable.get(key);
     }
     const stmt = db.prepare('SELECT engaged_seconds FROM reading_sessions WHERE reader_id = ? AND article_id = ?')
-    const row = await stmt.run([userId, articleId])
+    const row = stmt.get(userId, articleId) as { engaged_seconds: number } | undefined;
     const recovered = row?.engaged_seconds ?? 0;
     console.log("cold-loaded accumulation.", recovered)
     accumulatedTable.set(key, recovered);
