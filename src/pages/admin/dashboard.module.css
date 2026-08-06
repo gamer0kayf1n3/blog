@@ -2,4 +2,48 @@
 .dashboard {
     width: 100%;
     min-height: 80vh;
+    width: 100%;
+    padding: 20px;
+    padding-left: 40px;
+    padding-top: 100px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.section1, .section2 {
+    display: flex;
+    gap: 10px;
+}
+
+.analyticbox {
+    flex: 1;
+    background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.analyticbox .label, .analyticbox .value {
+    display: block;
+}
+
+.analyticbox .label {
+    font-size: 14px;
+}
+
+.analyticbox .value {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.section2 > * {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.postBoxes {
+    display: flex;
+    flex-direction: column;
 }

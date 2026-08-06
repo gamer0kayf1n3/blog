@@ -3,11 +3,14 @@ import { getLatestPosts } from "../../lib/queries.ts";
 
 import Header from "../../sections/Header.astro";
 import Footer from "../../sections/Footer.astro";
+
 import Sidebar from "../../components/Sidebar.astro";
+import PostBox from "../../components/PostBox.astro";
+import Comment from "../../components/Comment.astro";
 
 const { posts } = getLatestPosts(3);
 import "../../index.css";
-import styles from "./dashboard.module.css"
+import styles from "./dashboard.module.css";
 ---
 
 <!doctype html>
@@ -19,7 +22,56 @@ import styles from "./dashboard.module.css"
   </head>
   <body>
     <Header />
-    <div class={styles.dashboard}></div>
+
+    <div class={styles.dashboard}>
+      <h1>The f1n3 Print - Dashboard</h1>
+      <p>As of {new Date().toLocaleDateString()}</p>
+      <div class={styles.section1}>
+        <div class={styles.analyticbox}>
+          <span class={styles.label}>All-time views</span>
+          <span class={styles.value}>10000</span>
+        </div>
+        <div class={styles.analyticbox}>
+          <span class={styles.label}>Views today</span>
+          <span class={styles.value}>10000</span>
+        </div>
+        <div class={styles.analyticbox}>
+          <span class={styles.label}>Views this week</span>
+          <span class={styles.value}>10000</span>
+        </div>
+        <div class={styles.analyticbox}>
+          <span class={styles.label}>Total posts</span>
+          <span class={styles.value}>10000</span>
+        </div>
+      </div>
+      <div class={styles.section2}>
+        <div class={styles.mostViewed}>
+          <h2>Most Viewed Posts</h2>
+          <div class={styles.postBoxes}>
+            <PostBox />
+            <PostBox />
+            <PostBox />
+          </div>
+        </div>
+        <div class={styles.comments}>
+          <h2>Latest Comments</h2>
+          <div class={styles.commentBoxes}>
+            <Comment />
+            <Comment />
+            <Comment />
+          </div>
+        </div>
+        <div class={styles.drafts}>
+          <h2>Drafts</h2>
+            <PostBox />
+            <PostBox />
+            <PostBox />
+        </div>
+      </div>
+      <div class={styles.section3}>
+        
+      </div>
+    </div>
     <Sidebar highlight="dashboard" />
     <Footer />
   </body>

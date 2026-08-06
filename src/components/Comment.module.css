@@ -1,0 +1,22 @@
+.comment {
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+}
+
+.comment > * {
+    margin: 0;
+    margin-bottom: 4px;
+}
+.comment h3 {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0;
+    margin-bottom: 5px;
+    margin-top: 5px;
+}
+
+.commentLink {
+    text-decoration: none;
+    color: inherit;
+}

@@ -1,0 +1,21 @@
+.postbox {
+    padding: 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+}
+
+.postbox > * {
+    margin: 0;
+    margin-bottom: 4px;
+}
+.postbox h3 {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0;
+    margin-bottom: 5px;
+    margin-top: 5px;
+}
+
+.postboxlink {
+    text-decoration: none;
+    color: inherit;
+}

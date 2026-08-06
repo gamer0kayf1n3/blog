@@ -1,0 +1,11 @@
+---
+const { comment } = Astro.props;
+import styles from "./Comment.module.css";
+---
+<a href="#" class={styles.commentLink}>
+    <div class={styles.comment}>
+        <span class={styles.commentSource}>Article title</span>
+        <span class={styles.commentAuthor}><strong>Author Name</strong> on 67/67/6677</span>
+        <p class={styles.commentText}>Comment content</p>
+    </div>
+</a>
