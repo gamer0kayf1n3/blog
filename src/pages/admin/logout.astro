@@ -1,6 +1,7 @@
 ---
 import Header from '../../sections/Header.astro';
 import Responsive from '../../components/Responsive.astro';
+import Sidebar from '../../components/Sidebar.astro';
 import Footer from '../../sections/Footer.astro';
 import styles from './logout.module.css';
 import '../../index.css';
@@ -20,6 +21,7 @@ if (Astro.request.method === 'POST') {
     <body>
         <Header />
         <div class={styles.formParent}>
+            <Sidebar highlight="logout" />
             <Responsive clas={styles.formChild}>
                 <form class={styles.formEl} action="/admin/logout" method="POST">
                     <p>Are you sure you want to logout?</p>

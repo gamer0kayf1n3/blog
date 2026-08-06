@@ -1,0 +1,58 @@
+---
+import styles from "./Sidebar.module.css";
+const { highlight } = Astro.props;
+
+---
+<div id="sidebar" class={styles.sidebar}>
+  <!-- Button sits outside the scrolling container -->
+  <button id="sidebarToggle" class={styles.toggleBtn}>burger</button>
+
+  <!-- Inner container handles scrolling -->
+  <div class={styles.sidebarContent}>
+    <h3>The f1n3 Print</h3>
+    <details open>
+      <summary class={styles.category}>Analytics</summary>
+      <span id="dashboard" class={styles.subcategory}>Dashboard</span>
+      <span id="page-performance" class={styles.subcategory}>Page Performance</span>
+    </details>
+    <details open>
+      <summary class={styles.category}>Pages</summary>
+      <span id="publish" class={styles.subcategory}>Publish</span>
+      <span id="drafts" class={styles.subcategory}>Drafts</span>
+      <span id="edit" class={styles.subcategory}>Edit</span>
+      <span id="delete" class={styles.subcategory}>Delete</span>
+    </details>
+    <details open>
+      <summary id="moderation" class={styles.category}>Moderation</summary>
+      <span id="comments" class={styles.subcategory}>Comments</span>
+    </details>
+    <details open>
+      <summary class={styles.category}>Account</summary>
+      <span id="change-password" class={styles.subcategory}>Change password</span>
+      <a href="/admin/logout"><span id="logout" class={styles.subcategory}>Logout</span></a>
+    </details>
+  </div>
+</div>
+<span id="selected" data-highlight={highlight}></span>
+<script>
+  const sidebar = document.getElementById("sidebar");
+  const toggleBtn = document.getElementById("sidebarToggle");
+  let ticking = false;
+
+  window.addEventListener("mousemove", (e) => {
+    if (!ticking) {
+      window.requestAnimationFrame(() => {
+        if (sidebar.contains(e.target)) {
+          sidebar?.classList.add("hover");
+        } else {
+          sidebar?.classList.remove("hover");
+        }
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+
+  const highlight = document.getElementById("selected").dataset.highlight;
+  document.getElementById(highlight)?.classList.add("highlight");
+</script>

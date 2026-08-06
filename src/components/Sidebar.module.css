@@ -1,0 +1,103 @@
+html {
+  interpolate-size: allow-keywords;
+}
+
+.sidebar {
+    z-index: 99;
+    max-width: 250px;
+    width: 90%;
+    background-color: black;
+    height: 100vh;
+    display: block;
+    position: fixed;
+    overflow-y: visible;
+    top: 0;
+    left: -230px;
+    padding-left: 0;
+    transition: all 0.2s ease-in-out;
+    -ms-overflow-style: none;
+    box-sizing: border-box;
+}
+
+.sidebar a {
+    text-decoration: none;
+    color: var(--text);
+}
+
+.sidebarContent {
+  height: 100%;
+  overflow-y: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  padding: 10px;
+}
+
+.sidebar::-webkit-scrollbar {
+    display: none;
+}
+
+.subcategory {
+    display: block;
+}
+
+.category,
+.subcategory {
+    padding: 20px;
+    border-radius: 0 100px 100px 0;
+    margin: 2px 0;
+    transition: all 0.15s ease;
+    cursor: pointer;
+}
+
+details {
+    transition: height 0.15s ease;
+}
+
+details::details-content {
+  transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+details[open]::details-content {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.category:hover,
+.subcategory:hover {
+    background-color: color-mix(in srgb, var(--accent) 25%, transparent);
+    ;
+}
+
+:global(#sidebarToggle) {
+    top: 20px;
+    left: 270px;
+    position: absolute;
+    z-index: 100;
+}
+
+:global(.hover) {
+    left: 0;
+}
+
+:global(#sidebarToggle) {
+    display: none;
+}
+
+@media screen and (max-width: 576px) {
+    :global(#sidebarToggle) {
+        display: block;
+    }
+
+    .sidebar {
+        left: -250px;
+    }
+    :global(.hover) {
+        left: 0;
+    }
+}
+
+:global(.highlight) {
+    background-color: color-mix(in srgb, var(--primary) 25%, transparent);
+}

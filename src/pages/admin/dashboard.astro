@@ -3,12 +3,11 @@ import { getLatestPosts } from "../../lib/queries.ts";
 
 import Header from "../../sections/Header.astro";
 import Footer from "../../sections/Footer.astro";
-
-import PostCard from "../../components/PostCard.astro";
-import Responsive from "../../components/Responsive.astro";
+import Sidebar from "../../components/Sidebar.astro";
 
 const { posts } = getLatestPosts(3);
 import "../../index.css";
+import styles from "./dashboard.module.css"
 ---
 
 <!doctype html>
@@ -19,45 +18,9 @@ import "../../index.css";
     <title>Dashboard - The f1n3 Print</title>
   </head>
   <body>
-    <script>
-      document.addEventListener("DOMContentLoaded", () => {
-        const postCardContainer = document.querySelector(".postCardContainer");
-        const loadMoreButton = document.getElementById("loadMoreButton");
-
-        loadMoreButton?.addEventListener("click", async () => {
-          const offset = document.querySelectorAll(
-            ".postCardContainer > astro-island, .postCardContainer > *",
-          ).length;
-          const response = await fetch("/api/more-posts?offset=" + offset);
-          const html = await response.text();
-
-          const hasMore = response.headers.get("X-Has-More") === "true";
-
-          postCardContainer?.append(
-            ...new DOMParser().parseFromString(html, "text/html").body.children,
-          );
-          if (!hasMore) {
-            loadMoreButton?.remove();
-          }
-        });
-      });
-    </script>
     <Header />
-    <div class="indexPageContainer">
-      <Responsive clas="indexPageChild">
-        <h3>Welcome to</h3>
-        <h1>The f1n3 Print</h1>
-        <p>
-          Where I ramble and yap about tech, side projects, my thoughts---and
-          occassionally, everything else. Start with some of the latest posts
-          below.
-        </p>
-        <div class="postCardContainer">
-          {posts.length ? posts.map((post) => <PostCard post={post} />) : <p>Looks like pages don't exist yet. Come back for reads soon!</p>}
-        </div>
-        { !!posts.length && <button id="loadMoreButton" type="button">Load More</button>}
-      </Responsive>
-    </div>
+    <div class={styles.dashboard}></div>
+    <Sidebar highlight="dashboard" />
     <Footer />
   </body>
 </html>
