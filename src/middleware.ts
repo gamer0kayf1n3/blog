@@ -5,7 +5,7 @@ import { tokenRoutine } from './lib/publicId';
 export const onRequest = defineMiddleware((context, next) => {
     const isAuthed = verify(context.cookies.get('auth')?.value);
     if (context.url.pathname.startsWith('/')) {
-        const { userId } = tokenRoutine(context.cookies);
+        tokenRoutine(context.cookies);
     }
     if (context.url.pathname.startsWith('/admin') && !isAuthed) {
         return context.redirect('/login');
