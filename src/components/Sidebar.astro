@@ -10,8 +10,8 @@ const { highlight } = Astro.props;
     <h3>The f1n3 Print</h3>
     <details open>
       <summary class={styles.category}>Analytics</summary>
-      <span id="dashboard" class={styles.subcategory}>Dashboard</span>
-      <span id="page-performance" class={styles.subcategory}>Page Performance</span>
+      <a href="/admin/dashboard"><span id="dashboard" class={styles.subcategory}>Dashboard</span></a>
+      <a href="/admin/page-performance"><span id="page-performance" class={styles.subcategory}>Page Performance</span></a>
     </details>
     <details open>
       <summary class={styles.category}>Pages</summary>
