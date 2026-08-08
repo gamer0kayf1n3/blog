@@ -65,6 +65,20 @@ export interface Reactions {
     created_at: string
 }
 
+export interface PostViews {
+    id: UUID,
+    post_id: UUID,
+    viewed_at: string
+}
+
+export interface ReadingSessions {
+    reader_id: string,
+    article_id: string,
+    engaged_seconds: number,
+    scroll_state: number,
+    viewed_at: string
+}
+
 export interface Admin {
     id: number,
     password_hash: string,
@@ -80,6 +94,19 @@ export interface Tags {
 export interface PostTags {
     post_id: UUID,
     tag_id: UUID
+}
+
+export interface PostMetrics {
+    id: UUID,
+    slug: string,
+    title: string,
+    description: string | null,
+    created_at: string,
+    deleted_at: string | null,
+    views: number,
+    weekviews: number,
+    monthviews: number,
+    reading_time: number
 }
 
 export default db

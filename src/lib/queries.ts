@@ -1,4 +1,4 @@
-import db, { type Posts } from './db' // adjust path as needed
+import db, { type Posts, type PostMetrics } from './db' // adjust path as needed
 
 let slugMatcher = /^(?:([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)-)?([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/
 
@@ -31,4 +31,29 @@ export function getLatestPosts(limit: number = 10, offset: number = 0): { posts:
   return {
     posts: rows as Pick<Posts, 'id' | 'slug' | 'title' | 'author' | 'description' | 'image' | 'created_at'>[],
   };
+}
+
+export function getLatestPostMetrics(limit: number = 10, offset: number = 0): { posts: Pick<PostMetrics, 'id' | 'slug' | 'title' | 'description' | 'created_at' | 'deleted_at' | 'views' | 'weekviews' | 'monthviews' | 'reading_time'>[] } {
+  const rows = db.prepare(`
+    SELECT id, slug, title, author, description, image, created_at FROM posts
+    WHERE deleted_at IS NULL
+    ORDER BY created_at DESC
+    LIMIT ? OFFSET ?
+  `).all(limit, offset);
+
+  return {
+    posts: rows as Pick<PostMetrics, 'id' | 'slug' | 'title' | 'description' | 'created_at' | 'deleted_at' | 'views' | 'weekviews' | 'monthviews' | 'reading_time'>[],
+  };
+}
+
+export async function getAccumulated(accumulatedTable: Map<string, number>, key: string, userId: string, articleId: string) {
+    if (accumulatedTable.has(key)) {
+        return accumulatedTable.get(key);
+    }
+    const stmt = db.prepare('SELECT engaged_seconds FROM reading_sessions WHERE reader_id = ? AND article_id = ?')
+    const row = stmt.get(userId, articleId) as { engaged_seconds: number } | undefined;
+    const recovered = row?.engaged_seconds ?? 0;
+    console.log("cold-loaded accumulation.", recovered)
+    accumulatedTable.set(key, recovered);
+    return recovered;
 }
