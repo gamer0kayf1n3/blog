@@ -57,3 +57,12 @@ export async function getAccumulated(accumulatedTable: Map<string, number>, key:
     accumulatedTable.set(key, recovered);
     return recovered;
 }
+
+export function getPostViews(post_id: string): number {
+  const stmt = db.prepare(`
+    SELECT COUNT(*) as view_count FROM post_views
+    WHERE post_id = ?
+  `);
+  const row = stmt.get(post_id) as { view_count: number } | undefined;
+  return row?.view_count ?? 0;
+}

@@ -1,7 +1,9 @@
 ---
 import { marked } from "marked";
-import { getPostById, getIdFromQuery } from "../../lib/queries";
+import { getPostById, getIdFromQuery, getPostViews } from "../../lib/queries";
 export const prerender = false;
+import { setViewedDB, setViewStateDB } from "../../lib/updates";
+import { tokenRoutine } from "../../lib/publicId";
 import "../../index.css";
 import styles from "./[query].module.css";
 
@@ -23,6 +25,15 @@ if (!post) {
 }
 
 const contentHtml = marked.parse(post.content);
+const { userId } = tokenRoutine(Astro.cookies);
+
+const utm_source = Astro.url.searchParams.get("utm_source") || "unknown";
+const utm_medium = Astro.url.searchParams.get("utm_medium") || "unknown";
+const utm_campaign = Astro.url.searchParams.get("utm_campaign") || "unknown";
+
+
+setViewedDB(userId, id, utm_source, utm_medium, utm_campaign);
+const viewCount = getPostViews(id);
 ---
 
 <html lang="en">
@@ -39,7 +50,7 @@ const contentHtml = marked.parse(post.content);
         <article id={id}>
           <h1>{post.title}</h1>
           <p>
-            By {post.author} · {new Date(post.created_at).toLocaleDateString()}
+            By {post.author} · {new Date(post.created_at).toLocaleDateString()} · { viewCount } view{viewCount !== 1 ? 's' : '' }
           </p>
           {post.image && <img src={post.image} alt={post.title} />}
           <div set:html={contentHtml} />

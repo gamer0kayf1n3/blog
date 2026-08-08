@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import db, { type Posts, type PostMetrics } from './db' // adjust path as needed
 
 export function setViewStateDB(user_id: string, post_id: string, seconds: number, scroll_state: number) {
@@ -22,10 +23,24 @@ export function setViewStateDB(user_id: string, post_id: string, seconds: number
 }
 
 
-export function setViewedDB(session_id: string, post_id: string) {
-    const stmt = db.prepare(`
-        INSERT INTO post_views (session_id, post_id)
-        VALUES (@session_id, @post_id)
-    `);
-    stmt.run({ session_id, post_id });
+export function setViewedDB(
+  session_id: string,
+  post_id: string,
+  source: string = 'unknown',
+  medium: string = 'unknown',
+  campaign: string = 'unknown'
+) {
+    const existing = db.prepare(`
+        SELECT 1 FROM post_views
+        WHERE post_id = ? AND session_id = ? AND source = ?
+          AND viewed_at > datetime('now', '-1 day')
+        LIMIT 1
+    `).get(post_id, session_id, source);
+
+    if (!existing) {
+        db.prepare(`
+            INSERT INTO post_views (id, session_id, post_id, source, medium, campaign)
+            VALUES (?, ?, ?, ?, ?, ?)
+        `).run(randomUUID(), session_id, post_id, source, medium, campaign);
+    }
 }

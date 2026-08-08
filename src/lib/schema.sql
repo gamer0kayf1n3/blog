@@ -75,13 +75,16 @@ CREATE INDEX IF NOT EXISTS idx_post_tags_tag_id ON post_tags(tag_id);
 
 CREATE TABLE IF NOT EXISTS post_views (
   id TEXT PRIMARY KEY,
-  session_id TEXT,
+  session_id TEXT NOT NULL,
   post_id TEXT NOT NULL,
   viewed_at TEXT NOT NULL DEFAULT (datetime('now')),
+  source TEXT DEFAULT 'unknown',
+  medium TEXT DEFAULT 'unknown',
+  campaign TEXT DEFAULT 'unknown',
   FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS idx_post_views_session_id ON post_views(post_id, session_id);
+CREATE INDEX IF NOT EXISTS idx_post_views_session_id ON post_views(post_id, session_id, source, viewed_at);
 CREATE INDEX IF NOT EXISTS idx_post_views_post_id ON post_views(post_id);
 CREATE INDEX IF NOT EXISTS idx_post_views_viewed_at ON post_views(viewed_at);
 
