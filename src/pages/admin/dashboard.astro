@@ -8,9 +8,17 @@ import Sidebar from "../../components/Sidebar.astro";
 import PostBox from "../../components/PostBox.astro";
 import Comment from "../../components/Comment.astro";
 
-const { posts } = getLatestPosts(3);
+import { getTopPosts } from "../../lib/queries"
+
 import "../../index.css";
 import styles from "./dashboard.module.css";
+
+import { getSitewideViews, getSitewideViewsSince, getTotalPosts } from "../../lib/queries.ts";
+
+function toSqlite(d: Date): string {
+    return d.toISOString().replace('T', ' ').replace(/\.\d+Z$/, '');
+}
+
 ---
 
 <!doctype html>
@@ -29,29 +37,25 @@ import styles from "./dashboard.module.css";
       <div class={styles.section1}>
         <div class={styles.analyticbox}>
           <span class={styles.label}>All-time views</span>
-          <span class={styles.value}>10000</span>
-        </div>
-        <div class={styles.analyticbox}>
-          <span class={styles.label}>Views today</span>
-          <span class={styles.value}>10000</span>
+          <span class={styles.value}>{getSitewideViews()}</span>
         </div>
         <div class={styles.analyticbox}>
           <span class={styles.label}>Views this week</span>
-          <span class={styles.value}>10000</span>
+          <span class={styles.value}>{getSitewideViewsSince(toSqlite(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)))}</span>
+        </div>
+        <div class={styles.analyticbox}>
+          <span class={styles.label}>Views this month</span>
+          <span class={styles.value}>{getSitewideViewsSince(toSqlite(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)))}</span>
         </div>
         <div class={styles.analyticbox}>
           <span class={styles.label}>Total posts</span>
-          <span class={styles.value}>10000</span>
+          <span class={styles.value}>{getTotalPosts()}</span>
         </div>
       </div>
       <div class={styles.section2}>
         <div class={styles.mostViewed}>
           <h2>Most Viewed Posts</h2>
-          <div class={styles.postBoxes}>
-            <PostBox />
-            <PostBox />
-            <PostBox />
-          </div>
+            {getTopPosts(3).posts.map(post=> <PostBox post={post}/>)}
         </div>
         <div class={styles.comments}>
           <h2>Latest Comments</h2>
@@ -63,9 +67,7 @@ import styles from "./dashboard.module.css";
         </div>
         <div class={styles.drafts}>
           <h2>Drafts</h2>
-          <PostBox />
-          <PostBox />
-          <PostBox />
+          {getTopPosts(3).posts.map(post=> <PostBox post={post}/>)}
         </div>
       </div>
       <div class={styles.section3}>

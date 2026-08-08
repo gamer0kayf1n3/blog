@@ -24,7 +24,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
             if (!lastReq) {
                 reqTable.set(key, Date.now());
                 const prevTotal = await getAccumulated(accumulatedTable, key, userId, article_id) ?? 0;
-                const safeTime = rangeCap(0, data.engaged_seconds, data.engaged_seconds); // trust the client's own first-interval value, capped
+                const safeTime = rangeCap(0, 10000, data.engaged_seconds); // trust the client's own first-interval value, capped
                 const newTotal = prevTotal + safeTime;
                 accumulatedTable.set(key, newTotal);
                 setViewStateDB(userId, article_id, newTotal, data.scroll_state);

@@ -1,12 +1,13 @@
 ---
 import styles from "./PostBox.module.css";
+const { post } = Astro.props;
 ---
 
-<a href="#" class={styles.postboxlink}>
+<a href={`/blog/${post.slug}-${post.id}`} class={styles.postboxlink}>
     <div class={styles.postbox}>
-        <h3>Post title here</h3>
-        <p>by Author Name · 67/67/6767 · 67 views</p>
-        <p>This is a brief description of the post.</p>
+        <h3>{post.title}</h3>
+        <p>by {post.author} · {new Date(post.created_at).toLocaleDateString()} · {post.view_count} views</p>
+        <p>{post.description}</p>
     </div>
     <div></div>
 </a>

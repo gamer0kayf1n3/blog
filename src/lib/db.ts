@@ -96,6 +96,16 @@ export interface PostTags {
     tag_id: UUID
 }
 
+export interface TopPost {
+    id: UUID,
+    slug: string,
+    title: string,
+    author: string,
+    created_at: string,
+    view_count: number,
+    description: string
+}
+
 export interface PostMetrics {
     id: UUID,
     slug: string,
