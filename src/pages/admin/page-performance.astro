@@ -1,0 +1,60 @@
+---
+import { getPagePerformance } from "../../lib/queries.ts";
+
+import Header from "../../sections/Header.astro";
+import Footer from "../../sections/Footer.astro";
+
+import Sidebar from "../../components/Sidebar.astro";
+
+
+const { posts, page, totalPages } = getPagePerformance(1, 10);
+import "../../index.css";
+import styles from "./page-performance.module.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page Performance - The f1n3 Print</title>
+  </head>
+  <body>
+    <Header />
+
+    <div class={styles.pagePerformance}>
+      <h1>The f1n3 Print - Page Performance</h1>
+      <p>As of {new Date().toLocaleDateString()}</p>
+      <div class={styles.performanceMetrics}>
+        <table>
+          <thead>
+            <tr>
+              <th>Page Title</th>
+              <th>Published</th>
+              <th>Views</th>
+              <th>Week Views</th>
+              <th>Month Views</th>
+              <th>Total Reading Time</th>
+              <th>Average Reading Time</th>
+            </tr>
+          </thead>
+        <tbody>
+            {posts.map(post => (
+              <tr>
+                <td><a href={`/blog/${post.slug}-${post.id}`}>{post.title}</a></td>
+                <td>{new Date(post.created_at).toLocaleDateString()}</td>
+                <td>{post.view_count}</td>
+                <td>{post.week_views}</td>
+                <td>{post.month_views}</td>
+                <td>{Math.round(post.total_reading_seconds / 10 / 60)/100} mins</td>
+                <td>{Math.round(post.avg_reading_seconds / 10 / 60)/100} mins</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <Sidebar highlight="page-performance" />
+    <Footer />
+  </body>
+</html>

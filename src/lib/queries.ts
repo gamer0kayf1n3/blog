@@ -110,7 +110,82 @@ export function getTopPosts(limit: number = 10): { posts: Pick<TopPost, 'id' | '
     ORDER BY view_count DESC
     LIMIT ?;`).all(limit);
 
-    return {
-      posts: rows
-    }
+  return {
+    posts: rows
+  }
+}
+
+type PagePerformanceRow = {
+  id: string;
+  slug: string;
+  title: string;
+  author: string;
+  created_at: string;
+  description: string | null;
+  view_count: number;
+  week_views: number;
+  month_views: number;
+  total_reading_seconds: number;
+  avg_reading_seconds: number;
+};
+
+export function getPagePerformance(
+  page: number = 1,
+  pageSize: number = 10
+): {
+  posts: PagePerformanceRow[];
+  page: number;
+  pageSize: number;
+  totalPosts: number;
+  totalPages: number;
+} {
+  const offset = (page - 1) * pageSize;
+
+  const totalPosts = (
+    db.prepare(`SELECT COUNT(*) AS count FROM posts WHERE deleted_at IS NULL`).get() as { count: number }
+  ).count;
+
+  const rows = db.prepare(`
+    SELECT 
+      p.id,
+      p.slug,
+      p.title,
+      p.author,
+      p.created_at,
+      p.description,
+      COALESCE(pv.total_views, 0) AS view_count,
+      COALESCE(pv.week_views, 0) AS week_views,
+      COALESCE(pv.month_views, 0) AS month_views,
+      COALESCE(rs.total_seconds, 0) AS total_reading_seconds,
+      COALESCE(rs.avg_seconds, 0) AS avg_reading_seconds
+    FROM posts p
+    LEFT JOIN (
+      SELECT 
+        post_id,
+        COUNT(*) AS total_views,
+        SUM(CASE WHEN viewed_at > datetime('now', '-7 days') THEN 1 ELSE 0 END) AS week_views,
+        SUM(CASE WHEN viewed_at > datetime('now', '-30 days') THEN 1 ELSE 0 END) AS month_views
+      FROM post_views
+      GROUP BY post_id
+    ) pv ON pv.post_id = p.id
+    LEFT JOIN (
+      SELECT 
+        article_id,
+        SUM(engaged_seconds) AS total_seconds,
+        AVG(engaged_seconds) AS avg_seconds
+      FROM reading_sessions
+      GROUP BY article_id
+    ) rs ON rs.article_id = p.id
+    WHERE p.deleted_at IS NULL
+    ORDER BY p.created_at DESC
+    LIMIT ? OFFSET ?;
+  `).all(pageSize, offset) as PagePerformanceRow[];
+
+  return {
+    posts: rows,
+    page,
+    pageSize,
+    totalPosts,
+    totalPages: Math.ceil(totalPosts / pageSize),
+  };
 }
