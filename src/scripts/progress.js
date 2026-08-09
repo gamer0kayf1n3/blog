@@ -73,6 +73,13 @@ var GHOST_BUFFER = 0;
 var IDLE_GHOST_BUFFER = 0;
 var PREBLURSTREAK = 0;
 var IDLE_FOR_BLUR = 0;
+var POLL_SERVER_EVERY = 2000;
+var POLL_SERVER_EVERY_MAX = 10000;
+
+function pollAlgorithm(currentPollTime) {
+    if (currentPollTime > POLL_SERVER_EVERY_MAX) return POLL_SERVER_EVERY_MAX
+    return Math.min(currentPollTime * 1.5, 10000);
+}
 
 var idle = false;
 var unFocusedIdle = false;
@@ -80,6 +87,7 @@ var delta = 0;
 var canGetGhostCredit = false;
 var inWindowForGhostCredit = false;
 var timeSinceRequest = 0;
+
 setInterval(async () => {
     //lastEvent = new Date();   
     now = new Date();
@@ -137,9 +145,10 @@ setInterval(async () => {
         }
     }
 
-    if (timeSinceRequest > 10000) {
+    if (timeSinceRequest > POLL_SERVER_EVERY) {
         try {
             await makeViewRequest(getArticleId(), timeSinceRequest, getScrollPercent());
+            POLL_SERVER_EVERY = pollAlgorithm(POLL_SERVER_EVERY)
             timeSinceRequest = 0
         } catch (e) {
             console.error("Request failed.")
