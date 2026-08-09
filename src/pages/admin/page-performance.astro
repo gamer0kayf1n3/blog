@@ -6,8 +6,9 @@ import Footer from "../../sections/Footer.astro";
 
 import Sidebar from "../../components/Sidebar.astro";
 
+var pagination = parseInt(Astro.url.searchParams.get("page")) || 0
 
-const { posts, page, totalPages } = getPagePerformance(1, 10);
+const { posts, page, totalPages } = getPagePerformance(pagination, 10);
 import "../../index.css";
 import styles from "./page-performance.module.css";
 ---
