@@ -44,7 +44,6 @@ if (Astro.request.method === "POST") {
 
                 const turnstileVerificationData =
                     await turnstileVerificationResponse.json();
-                console.log(turnstileVerificationData);
                 if (!turnstileVerificationData.success) {
                     reasonStated = "Turnstile verification failed";
                 } else {
@@ -75,7 +74,6 @@ import "../index.css";
 import Header from "../sections/Header.astro";
 import Footer from "../sections/Footer.astro";
 import Responsive from "../components/Responsive.astro";
-import { renderJSX } from "astro/runtime/server/jsx.js";
 ---
 
 <!doctype html>
