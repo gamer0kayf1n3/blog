@@ -49,3 +49,15 @@ iframe {
   top: 0;
   left: 0;
 }
+
+.editorParent .image {
+  width: 100%;
+  margin: 0 auto;
+  max-width: 600px;
+}
+
+@media (max-width: 768px) {
+  .editorParent {
+    flex-direction: column;
+  }
+}

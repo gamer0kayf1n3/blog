@@ -27,7 +27,7 @@
     "better-sqlite3": "^12.11.1",
     "chart.js": "^4.5.1",
     "codemirror": "^6.0.2",
-    "marked": "^18.0.6",
+    "marked": "^18.0.9",
     "prompt-sync": "^4.2.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

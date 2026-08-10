@@ -41,79 +41,68 @@ const contentHtml = marked.parse(post.content);
         <div class={styles.editorParent}>
             <article>
                 <span class={styles.editorLabel}>Preview</span>
-                <h1>{post.title}</h1>
-                <p>
+                <h1 id="title">{post.title}</h1>
+                <p id="subtitle">
                     By {post.author} · {
                         new Date(post.created_at).toLocaleDateString()
                     }
                 </p>
-                {post.image && <img src={post.image} alt={post.title} />}
+                <img
+                    id="image"
+                    class={styles.image}
+                    src={post.image}
+                    alt={post.title}
+                    style={`display: ${post.image ? "block" : "none"}`}
+                />
+                <span id="description" class={styles.description}
+                    >{post.description}</span
+                >
+                <p>---</p>
                 <div id="content-display" set:html={contentHtml} />
             </article>
             <div class={styles.editorcontainerContainer}>
                 <span class={styles.editorLabel}>Editor</span>
+                <div id="editor">
+                    <h1
+                        id="title-input"
+                        class={styles.plainInput}
+                        contenteditable="true"
+                    >
+                        {post.title}
+                    </h1>
+                    <p>
+                        By <span
+                            id="author-input"
+                            class={styles.plainInput}
+                            contenteditable="true"
+                        >
+                            {post.author}</span
+                        >
+                        {" "}· <span
+                            id="date-input"
+                            class={styles.plainInput}
+                            contenteditable="true"
+                        >
+                            {
+                                new Date(post.created_at).toLocaleDateString()
+                            }</span
+                        >
+                    </p>
+                    <label for="image-input">Image URL:</label>
+                    <input id="image-input" type="text" value={post.image} /><br />
+                    <span
+                        class={styles.description}
+                        id="description-input"
+                        contenteditable="true">{post.description}</span
+                    >
+                </div>
+                <br />
+                <br />
                 <div id="editor-container"></div>
             </div>
         </div>
         <Footer />
         <textarea style="display: none;" id="content">{post.content}</textarea>
-        <script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"
-        ></script>
-        <script>
-            const contentDisplay = document.getElementById("content-display");
-            import { EditorView, basicSetup } from "codemirror";
-            import { EditorState } from "@codemirror/state";
-            import { markdown } from "@codemirror/lang-markdown";
-            import { oneDark } from "@codemirror/theme-one-dark";
-            import { marked } from "marked";
-
-            function debounce<T extends any[]>(
-                callback: (...args: T) => void,
-                delay: number,
-            ) {
-                let timer: ReturnType<typeof setTimeout>;
-                return (...args: T) => {
-                    clearTimeout(timer);
-                    timer = setTimeout(() => {
-                        callback(...args);
-                    }, delay);
-                };
-            }
-
-            const debouncedUpdate = debounce(
-                (content: string, contentDisplay: HTMLElement | null) => {
-                    const html = marked.parse(content);
-                    if (contentDisplay) {
-                        contentDisplay.innerHTML = html;
-                    }
-                },
-                100,
-            );
-
-            const editorContainer = document.getElementById("editor-container");
-            const initialContent =
-                document.getElementById("content")?.textContent || "";
-
-            const state = EditorState.create({
-                doc: initialContent,
-                extensions: [
-                    basicSetup,
-                    markdown(),
-                    oneDark,
-                    EditorView.lineWrapping,
-                    EditorView.updateListener.of((update) => {
-                        if (update.docChanged) {
-                            const content = update.state.doc.toString();
-                            debouncedUpdate(content, contentDisplay);
-                        }
-                    }),
-                ],
-            });
-
-            const view = new EditorView({
-                state,
-                parent: editorContainer ?? undefined,
-            });
-        </script>
+        <script src="../../scripts/editor.ts"></script>
     </body>
 </html>
