@@ -6,7 +6,7 @@ import Footer from "../../sections/Footer.astro";
 
 import Sidebar from "../../components/Sidebar.astro";
 
-var pagination = parseInt(Astro.url.searchParams.get("page")) || 0
+var pagination = parseInt(Astro.url.searchParams.get("page")) || 1;
 
 const { posts, page, totalPages } = getPagePerformance(pagination, 10);
 import "../../index.css";
@@ -31,29 +31,55 @@ import styles from "./page-performance.module.css";
           <thead>
             <tr>
               <th>Page Title</th>
-              <th>Published</th>
               <th>Views</th>
-              <th>Week Views</th>
-              <th>Month Views</th>
+              <th>7d</th>
+              <th>30d</th>
               <th>Total Reading Time</th>
               <th>Average Reading Time</th>
             </tr>
           </thead>
-        <tbody>
-            {posts.map(post => (
-              <tr>
-                <td><a href={`/blog/${post.slug}-${post.id}`}>{post.title}</a></td>
-                <td>{new Date(post.created_at).toLocaleDateString()}</td>
-                <td>{post.view_count}</td>
-                <td>{post.week_views}</td>
-                <td>{post.month_views}</td>
-                <td>{Math.round(post.total_reading_seconds / 10 / 60)/100} mins</td>
-                <td>{Math.round(post.avg_reading_seconds / 10 / 60)/100} mins</td>
-              </tr>
-            ))}
+          <tbody>
+            {
+              posts.map((post) => (
+                <tr>
+                  <td>
+                    <a href={`/blog/${post.slug}-${post.id}`} class={styles.titleParent}>
+                      <>
+                        <span class={styles.title}>
+                          {post.title}
+                          </span>
+                        <span class={styles.published}>
+                          {new Date(post.created_at).toLocaleDateString()}
+                        </span>
+                      </>
+                    </a>
+                  </td>
+                  <td />
+                  <td>{post.view_count}</td>
+                  <td>{post.week_views}</td>
+                  <td>{post.month_views}</td>
+                  <td>
+                    {Math.round(post.total_reading_seconds / 10 / 60) / 100}{" "}
+                    mins
+                  </td>
+                  <td>
+                    {Math.round(post.avg_reading_seconds / 10 / 60) / 100} mins
+                  </td>
+                </tr>
+              ))
+            }
           </tbody>
         </table>
       </div>
+      <p>Showing {page} of {totalPages} pages</p>
+      {page > 1 && (
+        <a href={`/admin/page-performance?page=${page - 1}`}>&laquo;</a>
+      )
+      }
+      {page < totalPages && (
+        <a href={`/admin/page-performance?page=${page + 1}`}>&raquo;</a>
+      )
+      }
     </div>
     <Sidebar highlight="page-performance" />
     <Footer />

@@ -30,3 +30,18 @@
         flex-direction: column;
     }
 }
+
+.titleParent {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+}
+
+.titleParent .title {
+    font-weight: 600;
+}
+
+.titleParent .published {
+    font-size: 10px;
+}
