@@ -17,7 +17,7 @@ const { highlight } = Astro.props;
       <summary class={styles.category}>Pages</summary>
       <span id="publish" class={styles.subcategory}>Publish</span>
       <span id="drafts" class={styles.subcategory}>Drafts</span>
-      <span id="edit" class={styles.subcategory}>Edit</span>
+      <a href="/admin/edit"><span id="edit" class={styles.subcategory}>Edit</span></a>
       <span id="delete" class={styles.subcategory}>Delete</span>
     </details>
     <details open>

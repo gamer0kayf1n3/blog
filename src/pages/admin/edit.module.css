@@ -1,0 +1,6 @@
+.editParent {
+    width: 100%;
+    padding: 0 20px 0 40px;
+    overflow-y: hidden;
+    box-sizing: border-box;
+}
